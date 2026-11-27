@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>实时评论墙 · 鹰眼智能</title>
+  <link rel="icon" href="/assets/logo.svg">
+  <link rel="stylesheet" href="/wall.css">
+  <script defer src="/wall.js"></script>
+</head>
+<body>
+  <aside aria-label="在线成员">
+    <img class="brand" src="/assets/logo.svg" alt="鹰眼智能">
+    <div class="rail-line"></div>
+    <div id="online" aria-label="成员列表"></div>
+    <button id="account" title="登录" aria-label="登录">↪</button>
+  </aside>
+
+  <main>
+    <header>
+      <div class="heading">
+        <h1>实时评论墙</h1>
+        <button type="button" class="sub" id="scope" title="查看在线成员">原型预览</button>
+      </div>
+
+      <section class="overview" aria-label="情绪概览">
+        <div class="overview-top">
+          <strong>情绪概览</strong>
+          <small id="analysis-status"></small>
+          <span>共 <b id="count">0</b> 条建议</span>
+        </div>
+        <div id="mood-bar" aria-hidden="true"></div>
+        <div id="mood-legend"></div>
+      </section>
+
+      <div class="right">
+        <span id="status" role="status"></span>
+        <button class="secondary" id="mine" aria-haspopup="dialog" title="查找并定位自己的便签" hidden>我的便签</button>
+        <button class="primary" id="signin">登录</button>
+      </div>
+    </header>
+
+    <section id="weather-bar" aria-label="今日情绪气象台">
+      <div class="weather-main">
+        <span class="weather-badge" id="weather-badge">
+          <span id="weather-icon" aria-hidden="true">⛅</span>
+          <strong id="weather-headline">情绪气象台准备中…</strong>
+          <em id="weather-index">指数 --</em>
+        </span>
+        <p id="weather-bulletin"></p>
+        <div id="weather-tags" aria-label="今日热梗标签"></div>
+      </div>
+      <div class="weather-actions">
+        <span id="agent-thinking" role="status" hidden></span>
+        <button type="button" class="mini-btn" id="refresh-weather" title="重新生成今日情绪气象与热梗播报">↻ 更新气象</button>
+        <button type="button" class="mini-btn accent" id="summon-agent" title="呼叫驻墙数字同事鹰小言">✦ 呼叫鹰小言</button>
+      </div>
+    </section>
+
+    <div id="viewport">
+      <div id="sheet">
+        <div id="canvas" aria-label="评论画布">
+          <svg id="links" aria-hidden="true"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="empty" hidden>
+      <span class="empty-note">＋</span>
+      <h2>贴下第一条建议</h2>
+      <p>点击画布空白处，写下你的想法（输入 @鹰小言 可召唤数字同事回复）。</p>
+    </div>
+
+    <footer>
+      <div class="tools" aria-label="画布工具">
+        <button data-mode="add" aria-label="新增便签" title="新增模式：点击空白处发表，点击自己便签编辑"></button>
+        <button data-mode="like" aria-label="点赞" title="点赞模式：点击任意便签点赞或取消点赞"></button>
+        <button data-mode="move" aria-label="拖动卡片" title="拖动模式：拖动自己的便签调整位置"></button>
+        <button id="organize" aria-pressed="false" title="按情绪整理共享画布">
+          <span aria-hidden="true">✦</span>
+          <span id="organize-label">智能整理</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <dialog id="auth">
+    <form id="credentials">
+      <button class="close" type="button" aria-label="关闭">×</button>
+      <img src="/assets/logo.svg" class="auth-logo" alt="">
+      <h2 id="auth-title">登录评论墙</h2>
+      <p id="auth-sub">登录后即可发表建议，与在线成员和「鹰小言」实时互动。</p>
+      <label>用户名<input name="name" autocomplete="username" maxlength="30" required></label>
+      <label>密码<input name="password" type="password" autocomplete="current-password" minlength="6" maxlength="128" placeholder="至少 6 位" required></label>
+      <p class="error" role="alert"></p>
+      <button class="primary wide" id="auth-submit">登录</button>
+      <button class="link wide" type="button" id="switch">没有账号？注册</button>
+    </form>
+  </dialog>
+
+  <dialog id="my-notes" aria-labelledby="mine-title">
+    <button class="close" type="button" aria-label="关闭">×</button>
+    <h2 id="mine-title">我的便签</h2>
+    <div id="mine-list"></div>
+  </dialog>
+
+  <dialog id="agent-dialog" aria-labelledby="agent-title">
+    <form id="agent-form">
+      <button class="close" type="button" aria-label="关闭">×</button>
+      <div class="agent-header">
+        <span class="avatar bot-avatar online-dot" aria-hidden="true">✦</span>
+        <div>
+          <h2 id="agent-title">呼叫驻墙同事 · 鹰小言</h2>
+          <p class="agent-sub">擅长总结墙面热点、高情商接梗互动与情绪安抚；发便签时输入 <code>@鹰小言</code> 也能直接召唤。</p>
+        </div>
+      </div>
+      <div class="quick-prompts" aria-label="快捷提问">
+        <button type="button" class="chip" data-prompt="总结一下大家现在最关心的问题和热梗">总结当前热点</button>
+        <button type="button" class="chip" data-prompt="用幽默暖心的话给吐槽最多的同事加个油">暖心接梗鼓劲</button>
+        <button type="button" class="chip" data-prompt="点评一下今天评论墙上的正反面高赞观点">点评高赞观点</button>
+      </div>
+      <label>你想对鹰小言说什么？
+        <textarea id="agent-input" maxlength="200" required placeholder="例如：帮我看看大家对办公环境和流程怎么看？"></textarea>
+      </label>
+      <div class="confirm-actions">
+        <button type="button" class="locate" id="agent-cancel">取消</button>
+        <button type="submit" class="primary" id="agent-send">让鹰小言贴一张回应</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <h2 id="delete-title">删除这张便签？</h2>
+    <blockquote id="delete-preview"></blockquote>
+    <p>便签和收到的点赞会从所有人的画布中移除。</p>
+    <div class="confirm-actions">
+      <button id="keep-note" type="button" autofocus>取消</button>
+      <button id="delete-note" type="button" class="danger">删除便签</button>
+    </div>
+  </dialog>
+
+  <dialog id="profile">
+    <button class="close" type="button" aria-label="关闭">×</button>
+    <h2 id="profile-name"></h2>
+    <p>已登录评论墙</p>
+    <button id="logout" type="button" class="primary wide">退出登录</button>
+  </dialog>
+
+  <div class="toast" role="status" id="message" hidden></div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+data/
+__pycache__/
+.venv/
+.pytest_cache/
+tests/
+comment-wall/
+local_settings.py
